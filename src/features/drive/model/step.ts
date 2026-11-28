@@ -1,9 +1,12 @@
 import { Vector } from 'matter-js';
 import type { Car, Controls, Surface } from '../../../shared/race';
-import { traction } from '../../surface';
+import { traction } from '../../surface/model/traction';
 
-export function drive(car:Car,input:Controls,surface:Surface,step=1):Car {
- const {grip,limit,drag}=traction[surface];
+/** Live ground state, or a surface name for static tests. */
+type Ground = { grip:number; limit:number; drag:number } | Surface;
+
+export function drive(car:Car,input:Controls,ground:Ground,step=1):Car {
+ const {grip,limit,drag}=typeof ground==='string'?traction[ground]:ground;
  const steer=Number(input.right)-Number(input.left);
  const speed0=car.speed+(input.throttle?.11:0)*step;
  const speed=Math.max(0,Math.min(limit,(speed0-Number(input.brake)*.22*grip*step)*drag**step));
